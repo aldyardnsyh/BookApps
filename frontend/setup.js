@@ -22,7 +22,7 @@ async function setupEnvironment() {
   console.log('='.repeat(40));
   
   const envChoice = await question('Choose environment (development/production) [development]: ');
-  const environment = envChoice.trim().toLowerCase() || 'development';
+  let environment = envChoice.trim().toLowerCase() || 'development';
   
   if (!['development', 'production'].includes(environment)) {
     console.log('❌ Invalid choice. Using development.');
