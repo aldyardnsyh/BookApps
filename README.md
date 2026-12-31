@@ -180,8 +180,12 @@ The frontend will be available at http://localhost:5173
 ### Endpoints
 
 #### GET /api/books
-- Returns all books
+- Returns all books (supports optional `q` search and `genre` query parameters)
 - Response: Array of book objects
+
+#### GET /api/books/<id>
+- Returns a single book by ID
+- Response: Book object (`200`) or `{"error": "Book not found"}` (`404`)
 
 #### POST /api/books
 - Creates a new book
@@ -256,3 +260,55 @@ book-app/
 ## License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
+
+---
+
+## Submission Notes
+
+### Chosen Role
+**Fullstack Engineer** (`TASKS_FULLSTACK.md`)
+
+### Summary of Changes
+- **Backend (`backend/app.py`, `backend/test_app.py`)**
+  - Added `GET /api/books/<int:book_id>` returning `200` with the book payload or `404` when not found.
+  - Added optional case-insensitive `q` and `genre` query parameters on `GET /api/books` while remaining fully backward compatible.
+  - Hardened `DATA_FILE` resolution relative to `backend/`, validated JSON payloads and reading status (`400`), fixed ID generation after deletions, and delegated CORS preflight handling cleanly to `flask-cors`.
+  - Added unit tests using Python's standard `unittest` library (no extra dependencies).
+- **Frontend (`frontend/src/`)**
+  - Extracted shared `Book` / `BookStatus` types into `src/types/book.ts` and normalized `API_BASE_URL` in `src/services/api.ts` so both `http://localhost:5001` and `http://localhost:5001/api` work without duplicate `/api/api` paths.
+  - Enhanced **Library > Browse** (`src/components/BrowseLibrary.tsx`, `src/pages/Index.tsx`) with real-time search by title/author working alongside genre filtering, URL query-param state persistence (`tab`, `view`, `q`, `genre`), functional Add-to-Library action with toast feedback, and loading, empty (`No results found` + reset), and API-error (with retry) states.
+  - Added Book Detail page at `/books/:id` (`src/pages/BookDetail.tsx`, `src/App.tsx`) displaying cover image with graceful fallback (`src/components/BookCover.tsx`), title, author, genre, pages, rating, library status controls persisted via `PUT /api/books/:id`, loading/404/error states, and Back navigation restoring Browse filters.
+
+### How to Run & Test
+
+#### 1. Backend
+```bash
+cd backend
+cp env.development .env
+pip install -r requirements.txt
+python -m unittest discover -v
+python app.py
+```
+Backend runs on `http://127.0.0.1:5001`.
+
+#### 2. Frontend
+```bash
+cd frontend
+cp env.development .env
+npm install
+npm run dev
+```
+Frontend runs on `http://localhost:8080`. Open **Library → Browse** to search, filter by genre, open book details (`/books/:id`), update library status, and navigate back with filter state preserved.
+
+#### 3. Frontend Verification
+```bash
+cd frontend
+npx tsc --noEmit
+npx eslint src/App.tsx src/pages/Index.tsx src/pages/BookDetail.tsx src/components/BrowseLibrary.tsx src/components/BookCard.tsx src/components/BookCover.tsx src/services/api.ts src/types/book.ts
+npm run build
+```
+
+### Engineering Decisions
+- **URL Search Params for Filter & Tab Persistence:** Storing `tab`, `view`, `q`, and `genre` in URL query parameters (`useSearchParams`) preserves state across both the in-app Back button and browser Back/Refresh without introducing unnecessary client state stores.
+- **Zero-Dependency Backend Tests:** Used Python's built-in `unittest` with temporary JSON files so tests run immediately without modifying `requirements.txt` or mutating `backend/books.json`.
+- **Minimal-Impact Scope:** Kept existing UI components, styling conventions, and JSON data schema intact, avoiding unrelated refactors outside the Fullstack case study scope.
