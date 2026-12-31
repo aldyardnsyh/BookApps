@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Book, Search, User, TrendingUp, Plus, Library } from 'lucide-react';
+import { Book, Search, User, Plus, Library } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import BookCard from '../components/BookCard';
 import ProgressCard from '../components/ProgressCard';
 import BottomNav from '../components/BottomNav';
@@ -7,18 +7,50 @@ import HeaderNav from '../components/HeaderNav';
 import BrowseLibrary from '../components/BrowseLibrary';
 import { books, currentlyReading, readingStats } from '../data/dummyData';
 
+const VALID_TABS = new Set(['home', 'library', 'discover', 'reading', 'profile']);
+const VALID_LIBRARY_VIEWS = new Set(['my-books', 'browse']);
+
 const Index = () => {
-  const [activeTab, setActiveTab] = useState('home');
-  const [libraryView, setLibraryView] = useState('my-books'); // 'my-books' or 'browse'
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const tabParam = searchParams.get('tab') || 'home';
+  const activeTab = VALID_TABS.has(tabParam) ? tabParam : 'home';
+
+  const viewParam = searchParams.get('view') || 'my-books';
+  const libraryView = VALID_LIBRARY_VIEWS.has(viewParam) ? viewParam : 'my-books';
+
+  const setActiveTab = (nextTab: string) => {
+    const params = new URLSearchParams();
+    if (nextTab !== 'home') {
+      params.set('tab', nextTab);
+    }
+    if (nextTab === 'library' && libraryView === 'browse') {
+      params.set('view', 'browse');
+      const currentQuery = searchParams.get('q');
+      const currentGenre = searchParams.get('genre');
+      if (currentQuery) params.set('q', currentQuery);
+      if (currentGenre) params.set('genre', currentGenre);
+    }
+    setSearchParams(params);
+  };
+
+  const setLibraryView = (nextView: 'my-books' | 'browse') => {
+    const params = new URLSearchParams();
+    params.set('tab', 'library');
+    if (nextView === 'browse') {
+      params.set('view', 'browse');
+    }
+    setSearchParams(params);
+  };
 
   const renderContent = () => {
     switch (activeTab) {
       case 'library':
         return (
           <div className="space-y-4">
-            {/* Library Navigation */}
             <div className="flex space-x-1 bg-gray-100 rounded-lg p-1">
               <button
+                type="button"
                 onClick={() => setLibraryView('my-books')}
                 className={`flex-1 flex items-center justify-center space-x-2 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
                   libraryView === 'my-books'
@@ -30,6 +62,7 @@ const Index = () => {
                 <span>My Books</span>
               </button>
               <button
+                type="button"
                 onClick={() => setLibraryView('browse')}
                 className={`flex-1 flex items-center justify-center space-x-2 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
                   libraryView === 'browse'
@@ -42,13 +75,14 @@ const Index = () => {
               </button>
             </div>
 
-            {/* Content based on selected view */}
             {libraryView === 'my-books' ? (
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h2 className="text-xl font-bold text-gray-800">My Library</h2>
-                  <button 
+                  <button
+                    type="button"
                     onClick={() => setLibraryView('browse')}
+                    aria-label="Browse books to add"
                     className="bg-blue-500 text-white p-2 rounded-full hover:bg-blue-600 transition-colors"
                   >
                     <Plus size={20} />
@@ -105,7 +139,7 @@ const Index = () => {
               <h2 className="text-xl font-bold text-gray-800">Book Lover</h2>
               <p className="text-gray-600">Reading enthusiast since 2020</p>
             </div>
-            
+
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center p-4 bg-blue-50 rounded-xl">
                 <div className="text-2xl font-bold text-blue-600">{readingStats.totalBooks}</div>
@@ -158,10 +192,8 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-gray-50 max-w-md mx-auto">
       <HeaderNav activeTab={activeTab} />
-      
-      <main className="px-4 py-6 pb-20">
-        {renderContent()}
-      </main>
+
+      <main className="px-4 py-6 pb-20">{renderContent()}</main>
 
       <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
     </div>
