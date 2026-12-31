@@ -1,19 +1,10 @@
 import axios from 'axios';
-import {
-  AlertCircle,
-  ArrowLeft,
-  BookOpen,
-  Check,
-  Loader2,
-  Plus,
-  RefreshCw,
-  Star,
-  Tag,
-} from 'lucide-react';
+import { ArrowLeft, Check, Loader2, Plus, RefreshCw, Star, Tag } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import BookCover from '../components/BookCover';
+import StateIllustration from '../components/StateIllustration';
 import { getBookById, updateBookStatus } from '../services/api';
 import { BOOK_STATUS_LABELS, type Book, type BookStatus } from '../types/book';
 
@@ -109,13 +100,13 @@ const BookDetail = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 max-w-md mx-auto">
-      <header className="bg-white border-b border-gray-200 px-4 py-3 sticky top-0 z-40">
+      <header className="bg-white/95 backdrop-blur-sm border-b border-gray-200 px-4 py-3 sticky top-0 z-40">
         <div className="flex items-center space-x-3">
           <button
             type="button"
             onClick={handleBack}
             aria-label="Back to browse library"
-            className="p-1.5 -ml-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-1.5 -ml-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 active:scale-90 rounded-lg transition-all duration-150"
           >
             <ArrowLeft size={20} />
           </button>
@@ -125,66 +116,83 @@ const BookDetail = () => {
 
       <main className="px-4 py-6">
         {loading ? (
-          <div className="flex flex-col items-center justify-center h-64 space-y-3" role="status">
-            <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-            <p className="text-sm text-gray-500">Loading book details...</p>
+          <div
+            className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden animate-pulse"
+            role="status"
+            aria-label="Loading book details"
+          >
+            <div className="bg-gray-100 px-6 py-8 flex justify-center">
+              <div className="w-44 aspect-[2/3] rounded-xl bg-gray-200" />
+            </div>
+            <div className="p-6 space-y-5">
+              <div className="space-y-2.5 flex flex-col items-center">
+                <div className="flex space-x-2">
+                  <div className="h-6 w-20 bg-gray-200 rounded-full" />
+                  <div className="h-6 w-16 bg-gray-100 rounded-full" />
+                </div>
+                <div className="h-7 w-3/4 bg-gray-200 rounded-lg" />
+                <div className="h-4 w-1/2 bg-gray-100 rounded" />
+              </div>
+              <div className="grid grid-cols-3 gap-3 py-4 border-y border-gray-100">
+                <div className="h-10 bg-gray-100 rounded-lg" />
+                <div className="h-10 bg-gray-100 rounded-lg" />
+                <div className="h-10 bg-gray-100 rounded-lg" />
+              </div>
+              <div className="h-12 w-full bg-gray-200 rounded-xl" />
+            </div>
           </div>
         ) : notFound ? (
-          <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center space-y-4">
-            <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mx-auto">
-              <BookOpen className="text-gray-400" size={28} />
-            </div>
-            <div className="space-y-1">
-              <h2 className="text-lg font-bold text-gray-800">Book not found</h2>
-              <p className="text-sm text-gray-500">
-                The book you're looking for doesn't exist or may have been removed.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleBack}
-              className="px-5 py-2.5 bg-blue-500 text-white text-sm font-medium rounded-xl hover:bg-blue-600 transition-colors"
-            >
-              Back to Browse
-            </button>
-          </div>
-        ) : error ? (
-          <div className="bg-white rounded-2xl border border-red-100 p-8 text-center space-y-4">
-            <div className="w-14 h-14 rounded-full bg-red-50 flex items-center justify-center mx-auto">
-              <AlertCircle className="text-red-500" size={28} />
-            </div>
-            <div className="space-y-1">
-              <h2 className="text-lg font-bold text-gray-800">Unable to load book</h2>
-              <p className="text-sm text-gray-600">{error}</p>
-            </div>
-            <div className="flex items-center justify-center space-x-3">
-              <button
-                type="button"
-                onClick={() => loadBook()}
-                className="inline-flex items-center space-x-2 px-4 py-2.5 bg-blue-500 text-white text-sm font-medium rounded-xl hover:bg-blue-600 transition-colors"
-              >
-                <RefreshCw size={16} />
-                <span>Try Again</span>
-              </button>
+          <StateIllustration
+            variant="not-found"
+            title="Book not found"
+            description="The book you're looking for doesn't exist or may have been removed."
+            action={
               <button
                 type="button"
                 onClick={handleBack}
-                className="px-4 py-2.5 bg-gray-100 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-200 transition-colors"
+                className="px-5 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-xl hover:bg-blue-700 active:scale-95 transition-all duration-150 shadow-sm"
               >
-                Back
+                Back to Browse
               </button>
-            </div>
-          </div>
+            }
+          />
+        ) : error ? (
+          <StateIllustration
+            variant="error"
+            tone="error"
+            title="Unable to load book"
+            description={error}
+            action={
+              <>
+                <button
+                  type="button"
+                  onClick={() => loadBook()}
+                  className="inline-flex items-center space-x-2 px-4 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-xl hover:bg-blue-700 active:scale-95 transition-all duration-150 shadow-sm"
+                >
+                  <RefreshCw size={16} />
+                  <span>Try Again</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="px-4 py-2.5 bg-gray-100 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-200 active:scale-95 transition-all duration-150"
+                >
+                  Back
+                </button>
+              </>
+            }
+          />
         ) : book ? (
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden animate-in fade-in duration-200">
             <div className="bg-gradient-to-br from-blue-50 via-purple-50 to-indigo-50 px-6 py-8 flex justify-center">
-              <div className="w-44 aspect-[2/3] rounded-xl overflow-hidden shadow-md bg-white">
+              <div className="w-44 aspect-[2/3] rounded-xl overflow-hidden shadow-md bg-white transition-transform duration-300 hover:scale-[1.02]">
                 <BookCover
                   src={book.cover}
                   alt={book.title}
                   fallbackClassName="bg-gradient-to-br from-blue-100 to-purple-100"
                   iconClassName="text-blue-500"
-                  iconSize={48}
+                  iconSize={44}
+                  showTitleFallback
                 />
               </div>
             </div>
@@ -197,7 +205,7 @@ const BookDetail = () => {
                     <span>{book.genre}</span>
                   </span>
                   <span
-                    className={`text-xs font-medium px-2.5 py-1 rounded-full ${STATUS_BADGE_STYLES[book.status]}`}
+                    className={`text-xs font-medium px-2.5 py-1 rounded-full transition-colors duration-200 ${STATUS_BADGE_STYLES[book.status]}`}
                   >
                     {BOOK_STATUS_LABELS[book.status]}
                   </span>
@@ -229,14 +237,14 @@ const BookDetail = () => {
                   type="button"
                   disabled={saving}
                   onClick={() => handleStatusChange('reading')}
-                  className="w-full flex items-center justify-center space-x-2 py-3 px-4 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 disabled:opacity-60 transition-colors"
+                  className="w-full flex items-center justify-center space-x-2 py-3 px-4 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 active:scale-[0.98] disabled:opacity-60 transition-all duration-150 shadow-sm"
                 >
                   {saving ? <Loader2 size={18} className="animate-spin" /> : <Plus size={18} />}
                   <span>Add to Library</span>
                 </button>
               ) : (
                 <div className="space-y-3">
-                  <div className="w-full flex items-center justify-center space-x-2 py-2.5 px-4 bg-green-50 text-green-700 font-medium text-sm rounded-xl border border-green-100">
+                  <div className="w-full flex items-center justify-center space-x-2 py-2.5 px-4 bg-green-50 text-green-700 font-medium text-sm rounded-xl border border-green-100 animate-in fade-in duration-200">
                     <Check size={16} />
                     <span>In Your Library ({BOOK_STATUS_LABELS[book.status]})</span>
                   </div>
@@ -253,9 +261,9 @@ const BookDetail = () => {
                             type="button"
                             disabled={saving || isActive}
                             onClick={() => handleStatusChange(statusOption)}
-                            className={`py-2 px-2 rounded-lg text-xs font-medium transition-colors ${
+                            className={`py-2 px-2 rounded-lg text-xs font-medium active:scale-95 transition-all duration-150 ${
                               isActive
-                                ? 'bg-blue-500 text-white'
+                                ? 'bg-blue-600 text-white shadow-sm'
                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-60'
                             }`}
                           >

@@ -33,7 +33,7 @@ const BookCard = ({ book, variant = 'default' }: BookCardProps) => {
 
   if (variant === 'library') {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200">
         <div className="aspect-[3/4] relative overflow-hidden">
           <BookCover
             src={book.cover}
@@ -71,7 +71,7 @@ const BookCard = ({ book, variant = 'default' }: BookCardProps) => {
 
   if (variant === 'discover') {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 hover:shadow-md transition-all duration-200">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200">
         <div className="flex space-x-3">
           <div className="w-16 h-20 rounded-lg overflow-hidden flex-shrink-0">
             <BookCover
