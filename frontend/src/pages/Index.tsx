@@ -1,10 +1,11 @@
-import { Book, Search, User, Plus, Library } from 'lucide-react';
+import { Book, Search, User, Library } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import BookCard from '../components/BookCard';
 import ProgressCard from '../components/ProgressCard';
 import BottomNav from '../components/BottomNav';
 import HeaderNav from '../components/HeaderNav';
 import BrowseLibrary from '../components/BrowseLibrary';
+import MyLibrary from '../components/MyLibrary';
 import { books, currentlyReading, readingStats } from '../data/dummyData';
 
 const VALID_TABS = new Set(['home', 'library', 'discover', 'reading', 'profile']);
@@ -28,8 +29,10 @@ const Index = () => {
       params.set('view', 'browse');
       const currentQuery = searchParams.get('q');
       const currentGenre = searchParams.get('genre');
+      const currentSort = searchParams.get('sort');
       if (currentQuery) params.set('q', currentQuery);
       if (currentGenre) params.set('genre', currentGenre);
+      if (currentSort) params.set('sort', currentSort);
     }
     setSearchParams(params);
   };
@@ -76,24 +79,7 @@ const Index = () => {
             </div>
 
             {libraryView === 'my-books' ? (
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <h2 className="text-xl font-bold text-gray-800">My Library</h2>
-                  <button
-                    type="button"
-                    onClick={() => setLibraryView('browse')}
-                    aria-label="Browse books to add"
-                    className="bg-blue-500 text-white p-2 rounded-full hover:bg-blue-600 transition-colors"
-                  >
-                    <Plus size={20} />
-                  </button>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  {books.slice(0, 6).map((book) => (
-                    <BookCard key={book.id} book={book} variant="library" />
-                  ))}
-                </div>
-              </div>
+              <MyLibrary onBrowseClick={() => setLibraryView('browse')} />
             ) : (
               <BrowseLibrary />
             )}
