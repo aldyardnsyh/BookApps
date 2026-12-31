@@ -276,8 +276,10 @@ This project is licensed under the MIT License - see the LICENSE file for detail
   - Added unit tests using Python's standard `unittest` library (no extra dependencies).
 - **Frontend (`frontend/src/`)**
   - Extracted shared `Book` / `BookStatus` types into `src/types/book.ts` and normalized `API_BASE_URL` in `src/services/api.ts` so both `http://localhost:5001` and `http://localhost:5001/api` work without duplicate `/api/api` paths.
-  - Enhanced **Library > Browse** (`src/components/BrowseLibrary.tsx`, `src/pages/Index.tsx`) with real-time search by title/author working alongside genre filtering, URL query-param state persistence (`tab`, `view`, `q`, `genre`), functional Add-to-Library action with toast feedback, and loading, empty (`No results found` + reset), and API-error (with retry) states.
-  - Added Book Detail page at `/books/:id` (`src/pages/BookDetail.tsx`, `src/App.tsx`) displaying cover image with graceful fallback (`src/components/BookCover.tsx`), title, author, genre, pages, rating, library status controls persisted via `PUT /api/books/:id`, loading/404/error states, and Back navigation restoring Browse filters.
+  - Enhanced **Library > Browse** (`src/components/BrowseLibrary.tsx`, `src/pages/Index.tsx`) with real-time search by title/author working alongside genre filtering, sorting (`Default`, `Highest Rated`, `Most Pages`, `Title A–Z`), keyboard shortcuts (`/` to focus search, `Esc` to clear), URL query-param state persistence (`tab`, `view`, `q`, `genre`, `sort`), functional Add-to-Library action with toast feedback, and loading, empty (`No results found` + reset), and API-error (with retry) states.
+  - Connected **Library > My Books** (`src/components/MyLibrary.tsx`) to live backend data (`GET /api/books`) with reading status filters (`All`, `Reading`, `Read`) and direct links to book details.
+  - Added Book Detail page at `/books/:id` (`src/pages/BookDetail.tsx`, `src/App.tsx`) displaying cover image with smooth loading fallback (`src/components/BookCover.tsx`), title, author, genre, pages, rating, library status controls persisted via `PUT /api/books/:id`, loading/404/error states, and Back navigation restoring Browse filters.
+  - Fixed `const` reassignment bug in `frontend/setup.js` and added GitHub Actions CI (`.github/workflows/ci.yml`) running backend `unittest` plus frontend `tsc`, `eslint`, and `vite build`.
 
 ### How to Run & Test
 
@@ -304,7 +306,7 @@ Frontend runs on `http://localhost:8080`. Open **Library → Browse** to search,
 ```bash
 cd frontend
 npx tsc --noEmit
-npx eslint src/App.tsx src/pages/Index.tsx src/pages/BookDetail.tsx src/components/BrowseLibrary.tsx src/components/BookCard.tsx src/components/BookCover.tsx src/services/api.ts src/types/book.ts
+npx eslint src/App.tsx src/pages/Index.tsx src/pages/BookDetail.tsx src/pages/NotFound.tsx src/components/BrowseLibrary.tsx src/components/MyLibrary.tsx src/components/BookCard.tsx src/components/BookCover.tsx src/components/StateIllustration.tsx src/services/api.ts src/types/book.ts
 npm run build
 ```
 
