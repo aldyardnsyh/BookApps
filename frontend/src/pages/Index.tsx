@@ -179,7 +179,7 @@ const Index = () => {
     <div className="min-h-screen bg-gray-50 max-w-md mx-auto">
       <HeaderNav activeTab={activeTab} />
 
-      <main className="px-4 py-6 pb-20">{renderContent()}</main>
+      <main className="px-4 py-6 pb-24">{renderContent()}</main>
 
       <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
     </div>

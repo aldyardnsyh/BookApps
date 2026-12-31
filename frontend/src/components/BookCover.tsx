@@ -40,13 +40,13 @@ const BookCover = ({
   if (!src || imageFailed) {
     return (
       <div
-        className={`relative w-full h-full flex flex-col items-center justify-center p-3 text-center overflow-hidden ${fallbackClassName}`}
+        className={`relative isolate w-full h-full flex flex-col items-center justify-center p-3 text-center overflow-hidden ${fallbackClassName}`}
       >
-        <div className="absolute inset-y-0 left-0 w-2 bg-black/5" />
-        <div className="absolute -top-6 -right-6 w-16 h-16 rounded-full bg-white/30" />
-        <BookOpen className={`${iconClassName} relative z-10`} size={iconSize} />
+        <div className="absolute inset-y-0 left-0 w-2 bg-black/5 pointer-events-none" />
+        <div className="absolute -top-6 -right-6 w-16 h-16 rounded-full bg-white/30 pointer-events-none" />
+        <BookOpen className={`${iconClassName} relative`} size={iconSize} />
         {showTitleFallback && (
-          <p className="relative z-10 mt-3 text-xs font-semibold text-gray-700 line-clamp-3 px-2 leading-snug">
+          <p className="relative mt-3 text-xs font-semibold text-gray-700 line-clamp-3 px-2 leading-snug">
             {alt}
           </p>
         )}

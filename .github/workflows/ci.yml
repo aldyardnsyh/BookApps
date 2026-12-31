@@ -47,6 +47,7 @@ jobs:
           src/components/MyLibrary.tsx
           src/components/BookCard.tsx
           src/components/BookCover.tsx
+          src/components/BottomNav.tsx
           src/components/StateIllustration.tsx
           src/services/api.ts
           src/types/book.ts
