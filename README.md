@@ -268,18 +268,75 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ### Chosen Role
 **Fullstack Engineer** (`TASKS_FULLSTACK.md`)
 
-### Summary of Changes
-- **Backend (`backend/app.py`, `backend/test_app.py`)**
-  - Added `GET /api/books/<int:book_id>` returning `200` with the book payload or `404` when not found.
-  - Added optional case-insensitive `q` and `genre` query parameters on `GET /api/books` while remaining fully backward compatible.
-  - Hardened `DATA_FILE` resolution relative to `backend/`, validated JSON payloads and reading status (`400`), fixed ID generation after deletions, and delegated CORS preflight handling cleanly to `flask-cors`.
-  - Added unit tests using Python's standard `unittest` library (no extra dependencies).
-- **Frontend (`frontend/src/`)**
-  - Extracted shared `Book` / `BookStatus` types into `src/types/book.ts` and normalized `API_BASE_URL` in `src/services/api.ts` so both `http://localhost:5001` and `http://localhost:5001/api` work without duplicate `/api/api` paths.
-  - Enhanced **Library > Browse** (`src/components/BrowseLibrary.tsx`, `src/pages/Index.tsx`) with real-time search by title/author working alongside genre filtering, sorting (`Default`, `Highest Rated`, `Most Pages`, `Title A–Z`), keyboard shortcuts (`/` to focus search, `Esc` to clear), URL query-param state persistence (`tab`, `view`, `q`, `genre`, `sort`), functional Add-to-Library action with toast feedback, and loading, empty (`No results found` + reset), and API-error (with retry) states.
-  - Connected **Library > My Books** (`src/components/MyLibrary.tsx`) to live backend data (`GET /api/books`) with reading status filters (`All`, `Reading`, `Read`) and direct links to book details.
-  - Added Book Detail page at `/books/:id` (`src/pages/BookDetail.tsx`, `src/App.tsx`) displaying cover image with smooth loading fallback (`src/components/BookCover.tsx`), title, author, genre, pages, rating, library status controls persisted via `PUT /api/books/:id`, loading/404/error states, and Back navigation restoring Browse filters.
-  - Fixed `const` reassignment bug in `frontend/setup.js` and added GitHub Actions CI (`.github/workflows/ci.yml`) running backend `unittest` plus frontend `tsc`, `eslint`, and `vite build`.
+### Interactive Demo Walkthrough
+
+![Book Tracker App Fullstack Walkthrough](./docs/demo-preview.gif)
+
+- **Animated Preview (inline on GitHub):** [`docs/demo-preview.gif`](./docs/demo-preview.gif) (800×450, 0.44 MB)
+- **Full HD Annotated Video (with bounding-box callouts & reading pauses):** [`docs/demo-walkthrough.webm`](./docs/demo-walkthrough.webm) (1280×720 VP9, 2.48 MB — ready to drag-and-drop into GitHub PR descriptions for native inline HTML5 playback)
+
+### Feature Screenshots
+
+#### 1. Library Browse, Search, Genre Filter & Sorting
+| Browse Catalog | Real-Time Search + Genre | Sort by Highest Rated | Live My Library |
+| :---: | :---: | :---: | :---: |
+| <img src="./docs/screenshots/01-browse-library.png" width="190" alt="Browse Library"> | <img src="./docs/screenshots/02-search-and-filter.png" width="190" alt="Search and Genre Filter"> | <img src="./docs/screenshots/03-sort-highest-rated.png" width="190" alt="Sort Highest Rated"> | <img src="./docs/screenshots/08-my-library-live.png" width="190" alt="Live My Library"> |
+
+#### 2. Book Detail Page (`/books/:id`), Library Mutation & Back-Navigation State Preservation
+| Book Detail View | Add to Library & Toast | Back Navigation Restores Filters |
+| :---: | :---: | :---: |
+| <img src="./docs/screenshots/05-book-detail.png" width="210" alt="Book Detail"> | <img src="./docs/screenshots/06-add-to-library.png" width="210" alt="Add to Library"> | <img src="./docs/screenshots/07-back-state-preserved.png" width="210" alt="Back State Preserved"> |
+
+#### 3. Resilience, Empty, 404 & Error States (Custom Editorial Illustrations)
+| Empty Search (`No results found`) | Book Not Found (`/books/999`) | API Unavailable (`Try Again`) |
+| :---: | :---: | :---: |
+| <img src="./docs/screenshots/04-empty-search.png" width="210" alt="Empty Search State"> | <img src="./docs/screenshots/09-book-not-found-404.png" width="210" alt="Book Not Found 404"> | <img src="./docs/screenshots/10-api-error-state.png" width="210" alt="API Error State"> |
+
+### Backend API Implementation (`backend/app.py`)
+
+| Method | Endpoint | Query / Body | Status Codes | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/test` | — | `200` | CORS & server health verification |
+| `GET` | `/api/books` | Optional `?q=` and `?genre=` | `200` | Returns full book list or filtered by title/author and genre |
+| `GET` | `/api/books/<id>` | Path param `id: int` | `200`, `404` | Returns a single book object or `{"error": "Book not found"}` |
+| `POST` | `/api/books` | JSON (`title`, `author`, optional fields) | `201`, `400` | Validates required fields & status; assigns unique `max(id) + 1` |
+| `PUT` | `/api/books/<id>` | JSON (partial book update, e.g. `status`) | `200`, `400`, `404` | Validates JSON & status (`read`, `reading`, `want-to-read`), persists to `books.json` |
+| `DELETE` | `/api/books/<id>` | Path param `id: int` | `200`, `404` | Removes book by ID and persists updated list |
+
+**Example: `GET /api/books/4` (`200 OK`)**
+```json
+{
+  "id": 4,
+  "title": "Pride and Prejudice",
+  "author": "Jane Austen",
+  "cover": "https://covers.openlibrary.org/b/id/12749897-L.jpg",
+  "rating": 4.4,
+  "pages": 432,
+  "genre": "Romance",
+  "status": "want-to-read"
+}
+```
+
+**Example: `GET /api/books/999` (`404 Not Found`)**
+```json
+{
+  "error": "Book not found"
+}
+```
+
+**Backend Hardening & Unit Tests (`backend/test_app.py` — 7 tests, 0 extra dependencies):**
+- Resolves `DATA_FILE` relative to `backend/app.py` so the API works regardless of working directory.
+- Validates JSON body and reading status (`400`) instead of raising unhandled `500` errors.
+- Uses `max(id) + 1` for new book IDs to prevent collisions after deletions.
+- Delegates `OPTIONS` preflight cleanly to `flask-cors` (removing conflicting `*` wildcard headers).
+- Unit tests isolate state with temporary JSON files so `backend/books.json` seed data stays untouched.
+
+### Frontend Implementation (`frontend/src/`)
+- **Shared Domain Types & API Client (`src/types/book.ts`, `src/services/api.ts`):** Extracted `Book` / `BookStatus` types and normalized `API_BASE_URL` so both `http://localhost:5001` and `http://localhost:5001/api` avoid duplicate `/api/api` requests.
+- **Browse Library (`src/components/BrowseLibrary.tsx`, `src/pages/Index.tsx`):** Real-time title/author search combined with scrollable genre pills, sorting (`Default`, `Highest Rated`, `Most Pages`, `Title A–Z`), keyboard shortcuts (`/` to focus search, `Esc` to clear), URL search-param persistence (`tab`, `view`, `q`, `genre`, `sort`), shimmer skeletons, and functional Add-to-Library with top-center toast feedback.
+- **Live My Library (`src/components/MyLibrary.tsx`):** Connected to `GET /api/books` with `All` / `Reading` / `Read` filters so library updates reflect immediately.
+- **Book Detail (`/books/:id`, `src/pages/BookDetail.tsx`, `src/App.tsx`):** Cover display with OpenLibrary `1x1` blank-image detection and styled fallback (`src/components/BookCover.tsx`), metadata grid, persistent Add-to-Library & status switcher, loading/404/error states, and Back navigation preserving Browse filters.
+- **Visual Polish & Stacking Hygiene:** Custom editorial state illustrations (`src/components/StateIllustration.tsx`, `public/illustrations/`), tactile hover/press micro-interactions, isolated cover stacking + `z-40` on `BottomNav.tsx` preventing scroll bleed-through, `frontend/setup.js` `const` reassignment fix, and GitHub Actions CI (`.github/workflows/ci.yml`).
 
 ### How to Run & Test
 
@@ -300,17 +357,17 @@ cp env.development .env
 npm install
 npm run dev
 ```
-Frontend runs on `http://localhost:8080`. Open **Library → Browse** to search, filter by genre, open book details (`/books/:id`), update library status, and navigate back with filter state preserved.
+Frontend runs on `http://localhost:8080`. Open **Library → Browse** to search, filter by genre, sort, open book details (`/books/:id`), update library status, and navigate back with filter state preserved.
 
 #### 3. Frontend Verification
 ```bash
 cd frontend
 npx tsc --noEmit
-npx eslint src/App.tsx src/pages/Index.tsx src/pages/BookDetail.tsx src/pages/NotFound.tsx src/components/BrowseLibrary.tsx src/components/MyLibrary.tsx src/components/BookCard.tsx src/components/BookCover.tsx src/components/StateIllustration.tsx src/services/api.ts src/types/book.ts
+npx eslint src/App.tsx src/pages/Index.tsx src/pages/BookDetail.tsx src/pages/NotFound.tsx src/components/BrowseLibrary.tsx src/components/MyLibrary.tsx src/components/BookCard.tsx src/components/BookCover.tsx src/components/BottomNav.tsx src/components/StateIllustration.tsx src/services/api.ts src/types/book.ts
 npm run build
 ```
 
 ### Engineering Decisions
-- **URL Search Params for Filter & Tab Persistence:** Storing `tab`, `view`, `q`, and `genre` in URL query parameters (`useSearchParams`) preserves state across both the in-app Back button and browser Back/Refresh without introducing unnecessary client state stores.
+- **URL Search Params for Filter & Tab Persistence:** Storing `tab`, `view`, `q`, `genre`, and `sort` in URL query parameters (`useSearchParams`) preserves state across both the in-app Back button and browser Back/Refresh without introducing unnecessary client state stores.
 - **Zero-Dependency Backend Tests:** Used Python's built-in `unittest` with temporary JSON files so tests run immediately without modifying `requirements.txt` or mutating `backend/books.json`.
-- **Minimal-Impact Scope:** Kept existing UI components, styling conventions, and JSON data schema intact, avoiding unrelated refactors outside the Fullstack case study scope.
+- **Minimal-Impact Scope:** Kept existing seed data (`backend/books.json`), UI conventions, and JSON schema intact, avoiding unrelated refactors outside the Fullstack case study scope.
