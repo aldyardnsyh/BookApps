@@ -272,8 +272,8 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ![Book Tracker App Fullstack Walkthrough](./docs/demo-preview.gif)
 
-- **Animated Preview (inline on GitHub):** [`docs/demo-preview.gif`](./docs/demo-preview.gif) (640×360, 3.86 MB — real live-interaction motion preview)
-- **Full HD Annotated Video (live cursor, typing, spotlight focus & reading pauses):** [`docs/demo-walkthrough.webm`](./docs/demo-walkthrough.webm) (1280×720 VP9, 2.67 MB — ready to drag-and-drop into GitHub PR descriptions for native inline HTML5 playback)
+- **Animated Preview (inline on GitHub):** [`docs/demo-preview.gif`](./docs/demo-preview.gif) (640×360, 3.90 MB — real live-interaction motion preview)
+- **Full HD Annotated Video (live cursor, typing, spotlight focus & reading pauses):** [`docs/demo-walkthrough.webm`](./docs/demo-walkthrough.webm) (1280×720 VP9, 2.70 MB — ready to drag-and-drop into GitHub PR descriptions for native inline HTML5 playback)
 
 ### Feature Screenshots
 
